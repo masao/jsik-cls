@@ -359,7 +359,7 @@ result-graph.png
 `jsik.bst` では、`.bib` ファイルの `doi` と `articleno` フィールドを利用できます。
 
 - `doi = {10.1234/example}` は、参考文献の末尾に `https://doi.org/10.1234/example` と表示します。`https://doi.org/` から始まる完全な URL も指定できます。サンプルと同様に、原稿のプリアンブルで `\usepackage{url}` を読み込んでください。
-- `articleno = {e12345}` は、雑誌論文（`@article`）と会議論文（`@inproceedings`、`@conference`）で `Art. no. e12345` と表示します。`pages` も指定すると、論文番号に続けてページを表示します。
+- `articleno = {100810}` は、雑誌論文（`@article`）と会議論文（`@inproceedings`、`@conference`）で `Article no. 100810` と表示します。`pages` も指定すると、論文番号に続けてページを表示します。
 
 ## 段組の均等化
 

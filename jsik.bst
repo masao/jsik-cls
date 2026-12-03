@@ -541,7 +541,7 @@ FUNCTION {format.pages}
 FUNCTION {format.article.locator}
 { articleno empty$
     'format.pages
-    { "Art. no." articleno tie.or.space.connect
+    { "Article no. " articleno *
       pages empty$
         'skip$
         { ", " * format.pages * }
