@@ -1,9 +1,11 @@
 % $Id: jsik.bst,v 1.7 2009/04/12 06:08:32 masao Exp $
 ENTRY
   { address
+    articleno
     author
     booktitle
     chapter
+    doi
     edition
     editor
     howpublished
@@ -148,17 +150,26 @@ FUNCTION {output.bibitem}
   ""
   before.all 'output.state :=
 }
-FUNCTION {fin.entry}
-{ 
-  add.period$
-  write$
-  newline$
-}
 FUNCTION {new.block}
 { output.state before.all =
     'skip$
     { after.block 'output.state := }
   if$
+}
+FUNCTION {fin.entry}
+{ doi empty$
+    'skip$
+    { new.block
+      doi #1 #16 substring$ "https://doi.org/" =
+        { doi }
+        { "https://doi.org/" doi * }
+      if$
+      "\url{" swap$ * "}" * output
+    }
+  if$
+  add.period$
+  write$
+  newline$
 }
 FUNCTION {new.sentence}
 { output.state after.block =
@@ -527,6 +538,18 @@ FUNCTION {format.pages}
 }
 
 
+FUNCTION {format.article.locator}
+{ articleno empty$
+    'format.pages
+    { "Art. no." articleno tie.or.space.connect
+      pages empty$
+        'skip$
+        { ", " * format.pages * }
+      if$
+    }
+  if$
+}
+
 FUNCTION {format.vol.num.pages}
 { volume empty$
      {""}
@@ -554,14 +577,14 @@ FUNCTION {format.vol.num.pages}
       if$
     }
   if$
-  pages empty$
+  pages empty$ articleno empty$ and
     'skip$
     { duplicate$ empty$
-	{ pop$ format.pages }
+	{ pop$ format.article.locator }
 	{ number empty$
 
- 	    { format.pages * }
- 	    { ", " * format.pages * }
+	    { format.article.locator * }
+	    { ", " * format.article.locator * }
 
 	  if$
 	}
@@ -629,8 +652,8 @@ FUNCTION {format.in.ed.booktitle}
 
 FUNCTION {empty.misc.check}
 { author empty$ title empty$ howpublished empty$
-  month empty$ year empty$ note empty$
-  and and and and and
+  month empty$ year empty$ note empty$ doi empty$
+  and and and and and and
 
 
 
@@ -826,7 +849,7 @@ FUNCTION {article}
 
 }
     { format.article.crossref output.nonnull
-      format.pages output
+      format.article.locator output
     }
   if$
 
@@ -970,7 +993,7 @@ FUNCTION {inproceedings}
       format.number.series output
 
 
-      format.pages output
+      format.article.locator output
 
 
 
@@ -999,7 +1022,7 @@ FUNCTION {inproceedings}
       if$
     }
     { format.incoll.inproc.crossref output.nonnull
-      format.pages output
+      format.article.locator output
     }
   if$
 
@@ -1063,7 +1086,7 @@ FUNCTION {misc}
   format.authors output
   ": " 'separator :=
   title empty$
-    { "" }
+    'skip$
     { format.title output.nonnull }
   if$
   howpublished empty$
